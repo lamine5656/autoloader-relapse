@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file.
 
+## 1.0.0 (L92)
+
+* Rebranded as **Relapse Autoloader by L92**, new icon.
+* HyperHEN.elf is now the payload: downloaded, sha256-pinned and sent right
+  after the exploit.
+* No interface on the exploit page: no log panel, progress bar, footer or
+  system notifications.
+* Faster start: the exploit, autoload script and payload ELF are fetched in
+  parallel, and the redundant log round trips are removed.
+* New installer page: modern card, animated progress bar, new pointer page.
+
 ## [v0.9.0] - 2026-12-07
 
 ### Dependencies

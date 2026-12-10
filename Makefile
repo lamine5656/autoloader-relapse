@@ -38,6 +38,11 @@ INSTALLER_LOGO := frontend/installer-page/logo.svg
 HOST_PAYLOAD ?= $(ELF)
 PAYLOAD_TAG ?= $(shell git -C third_party/ps5-unified-autoloader describe --tags --always 2>/dev/null || echo v0.1.6-e7093cd)
 AUTOLOAD_PAYLOAD_VIRTUAL ?= ps5-unified-autoloader-$(PAYLOAD_TAG).elf
+
+# Payload sent right after the exploit. HyperHEN by default; override for a
+# different ELF, for example: make page PAYLOAD_BIN=build/deps/autoload.elf
+PAYLOAD_BIN ?= build/deps/hyperhen.elf
+PAYLOAD_NAME ?= $(notdir $(PAYLOAD_BIN))
 HOST_PAYLOAD_VIRTUAL ?= $(if $(filter-out installer.elf,$(notdir $(HOST_PAYLOAD))),$(notdir $(HOST_PAYLOAD)),webkit-autoloader-installer_v$(BUILD_VERSION).elf)
 
 # Optional cache-repair hardware test builds; use make clean all when changing.
@@ -88,13 +93,13 @@ page: payload-deps
 	    --version $(BUILD_VERSION) \
 	    --elfldr-name $(notdir $(ELFLDR_VIRTUAL)) \
 	    --elfldr-bin build/deps/elfldr.elf \
-	    --payload-name $(AUTOLOAD_PAYLOAD_VIRTUAL) \
-	    --payload-bin build/deps/autoload.elf
+	    --payload-name $(PAYLOAD_NAME) \
+	    --payload-bin $(PAYLOAD_BIN)
 
 registry: version page $(INSTALLER_LOGO)
 	rm -rf $(STAGE)
 	@mkdir -p $(STAGE)/app/$(BUILD_VERSION)
-	cp frontend/installer-page/index.html $(INSTALLER_LOGO) $(STAGE)/
+	cp frontend/installer-page/index.html frontend/installer-page/style.css $(INSTALLER_LOGO) $(STAGE)/
 	cp frontend/pointer/index.html $(STAGE)/app/index.html
 	cp -R build/autoloader/. $(STAGE)/app/$(BUILD_VERSION)/
 	@echo "$(BUILD_VERSION)" > $(STAGE)/VERSION
@@ -118,7 +123,7 @@ host: $(HOST_PAYLOAD) payload-deps assets/icon.ico
 	    --payload-bin $(HOST_PAYLOAD)
 	$(PYTHON) $(LOADER)/tools/build_host.py \
 	    --dir build/host \
-	    --version $(BUILD_VERSION) --name "PS5 WEBKIT AUTOLOADER" --output webkit-autoloader-host.py
+	    --version $(BUILD_VERSION) --name "RELAPSE AUTOLOADER BY L92" --output webkit-autoloader-host.py
 
 dev: page
 	$(PYTHON) -m http.server 8123 --bind 127.0.0.1 --directory build/autoloader

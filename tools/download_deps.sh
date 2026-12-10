@@ -138,14 +138,79 @@ if [ ! -e "$ELFLDR_SUBMODULE/.git" ]; then
     exit 1
 fi
 
+SKIP_PAYLOAD=0
 if [ ! -e "$PAYLOAD_SUBMODULE/.git" ]; then
-    echo "Error: ps5-unified-autoloader submodule is not initialised."
-    echo "Run: git submodule update --init"
-    exit 1
+    echo "Note: ps5-unified-autoloader submodule is not initialised; skipping the optional autoload payload."
+    SKIP_PAYLOAD=1
 fi
 
 ELFLDR_TAG="${ELFLDR_TAG:-$(git -C "$ELFLDR_SUBMODULE" describe --tags --always 2>/dev/null || echo v0.27-b57d0e9)}"
 PAYLOAD_TAG="${PAYLOAD_TAG:-$(git -C "$PAYLOAD_SUBMODULE" describe --tags --always 2>/dev/null || echo v0.1.6-e7093cd)}"
 
+# HyperHEN payload: sent to elfldr right after the exploit.
+HYPERHEN_URL="${HYPERHEN_URL:-https://github.com/lamine5656/HYL92/releases/download/v1.1.1/HyperHEN.elf}"
+HYPERHEN_SHA256="${HYPERHEN_SHA256:-33c7f5ed06fe1d892bca3d34b58fc228612086226a2f72c157b2365d996dc79f}"
+HYPERHEN_DEST="$ROOT/build/deps/hyperhen.elf"
+
+# Fetch one pinned URL and verify its sha256.
+download_url() {
+    local url="$1" sha="$2" dest="$3"
+    python3 - "$url" "$sha" "$dest" <<'PY'
+import gzip
+import hashlib
+import os
+import sys
+import time
+import urllib.request
+
+url, sha, dest = sys.argv[1], sys.argv[2].lower(), sys.argv[3]
+
+
+def sha256_of(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+if os.path.isfile(dest) and sha256_of(dest) == sha:
+    print(f"{os.path.basename(dest)} already present and verified.")
+    sys.exit(0)
+
+last = None
+for i in range(5):
+    req = urllib.request.Request(url, headers={
+        "User-Agent": "relapse-autoloader-build",
+        "Accept-Encoding": "gzip",
+    })
+    try:
+        with urllib.request.urlopen(req, timeout=120) as resp:
+            data = resp.read()
+            if resp.headers.get("Content-Encoding", "").lower() == "gzip":
+                data = gzip.decompress(data)
+        break
+    except Exception as exc:
+        last = exc
+        time.sleep(1 + i)
+else:
+    print(f"Error: download failed ({last}).", file=sys.stderr)
+    sys.exit(1)
+
+actual = hashlib.sha256(data).hexdigest()
+if actual != sha:
+    print(f"Error: sha256 mismatch (got {actual}).", file=sys.stderr)
+    sys.exit(1)
+
+os.makedirs(os.path.dirname(dest), exist_ok=True)
+with open(dest, "wb") as f:
+    f.write(data)
+print(f"{os.path.basename(dest)} ready ({len(data)} bytes): {dest}")
+PY
+}
+
 download_release "$ELFLDR_REPO" "$ELFLDR_TAG" "$ELFLDR_DEST"
-download_release "$PAYLOAD_REPO" "$PAYLOAD_TAG" "$PAYLOAD_DEST"
+if [ "$SKIP_PAYLOAD" -eq 0 ]; then
+    download_release "$PAYLOAD_REPO" "$PAYLOAD_TAG" "$PAYLOAD_DEST"
+fi
+download_url "$HYPERHEN_URL" "$HYPERHEN_SHA256" "$HYPERHEN_DEST"

@@ -1,4 +1,4 @@
-# WebKit Autoloader architecture
+# Relapse Autoloader architecture
 
 This repository installs an offline homescreen app and bundles a modular HTML
 page built by `third_party/ps5-webkit-remote-loader`. Remote-loader owns WebKit,
@@ -80,17 +80,15 @@ The build stages the upstream remote-loader sources without patching them:
 - `make clean`: remove generated pages, registry and unversioned artifacts; retain
   verified downloads in `build/deps/` for offline rebuilds.
 
-`frontend/autoloader/style.css` and `app.js` provide the log panel, progress bar,
-and status footer on the autoloader page and the PC setup page. The script moves the existing console into the panel and observes
-its log lines for progress; it never wraps the exploit or replaces its APIs.
-Completion waits for the queue summary, including payload cleanup. An existing
-ELF loader is shown as already running, and failures stay visible in the log.
-The page template supplies the footer's version and build time. No external web
-resources are required after the AppCache installation completes.
+`frontend/autoloader/style.css` and `app.js` hide every visible element on the
+autoloader page: it runs the exploit and the payload on a black screen, with no
+log panel, no progress bar and no footer. The hidden console still receives the
+runner's log lines, so nothing wraps the exploit or replaces its APIs. No
+external web resources are required after the AppCache installation completes.
 
-`tools/download_deps.sh` downloads the pinned itsPLK elfldr and unified-autoloader
-release assets, caching verified digest sidecars. kexp is the binary bundled by
-remote-loader. Initialize submodules recursively because remote-loader pins Wobkot
+`tools/download_deps.sh` downloads the pinned elfldr, optional unified-autoloader
+and HyperHEN release assets, verifying each sha256 (`HYPERHEN_URL`,
+`HYPERHEN_SHA256`). kexp is the binary bundled by remote-loader. Initialize submodules recursively because remote-loader pins Wobkot
 as its own submodule:
 
 ```sh
@@ -101,8 +99,9 @@ git submodule update --init --recursive
 and PC host packaging, then writes versioned ELF/Python artifacts. GitHub Actions
 also packages the Python host as a Windows executable.
 
-The target payload ELF is copied into the modular AppCache tree: unified-autoloader
-for offline pages, or the installer ELF for the PC setup host.
+The target payload ELF is copied into the modular AppCache tree: HyperHEN for
+offline pages (`PAYLOAD_BIN`, default `build/deps/hyperhen.elf`), or the installer
+ELF for the PC setup host.
 
 ## Offline installation
 

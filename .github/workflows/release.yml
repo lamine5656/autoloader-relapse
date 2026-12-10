@@ -2,6 +2,9 @@ name: Release On-Demand
 
 on:
   workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
 
 jobs:
   build-linux:
@@ -43,7 +46,7 @@ jobs:
           fi
           echo "Release $TAG does not exist. Proceeding."
 
-      - name: Build WebKit Autoloader Installer & Host Script
+      - name: Build Relapse Autoloader Installer & Host Script
         run: |
           chmod +x build_release.sh
           ./build_release.sh
