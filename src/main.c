@@ -24,6 +24,7 @@
 #include "wkali.h"
 #include "http_server.h"
 #include "ps5_launcher.h"
+#include "app_close.h"
 
 static pid_t find_pid(const char *name) {
     int mib[4] = {1, 14, 8, 0};
@@ -196,5 +197,14 @@ int main(void) {
      * the process here. MHD_stop_daemon() and the log thread can hold the
      * process past the exploit, which is what kept the app alive. */
     usleep(300000);
+
+    /* The page runs inside the console's browser app, and a web page cannot
+     * close its own app. This process runs in elfldr, so it can end that app:
+     * give the payload time to start, then close the app so the home screen
+     * comes back. */
+    sleep(WKAL_CLOSE_APP_DELAY_MS / 1000);
+    usleep((WKAL_CLOSE_APP_DELAY_MS % 1000) * 1000);
+    installer_close_running_app();
+    usleep(200000);
     _exit(0);
 }

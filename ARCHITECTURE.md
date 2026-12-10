@@ -133,6 +133,20 @@ firmware is unsupported, stopping AppCache before it begins.
 `SIMULATE=1|2` and `tools/build_cache_corruption_test_elfs.sh` are available for
 hardware testing of failed-cache repair.
 
+## Homescreen art and app closing
+
+The home screen reads a background only as `sce_sys/pic0.dds` (behind the
+focused tile) and `sce_sys/pic1.dds` (while the title starts): DDS files with a
+DX10 header in BC7. `tools/gen_pic0_dds.py` encodes `assets/background.jpg` into
+`assets/pic0.dds` (1920x1080, committed, `make pic0` to rebuild), and
+`src/app_background.c` writes both files into the installed title and installs
+the title again, because the pictures are read only at install time.
+
+`src/app_close.c` ends the browser app after the exploit. The page runs inside
+that app and cannot close it; the installer runs in elfldr, so it calls
+`sceSystemServiceGetAppIdOfRunningBigApp` and `sceSystemServiceKillApp` 1.2 s
+after `/exit`, which brings the home screen back.
+
 ## Verification
 
 `make test-native` runs remote-loader's common native helper tests on Linux (or

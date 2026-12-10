@@ -11,7 +11,7 @@ CFLAGS := -Os -Wall -ffunction-sections -fdata-sections -Iinclude -I$(INSTALLER_
 LDFLAGS := -Wl,--gc-sections
 LIBS := $(TARGET)/lib/libmicrohttpd.a -L$(TARGET)/lib -lpthread \
         -lSceNetCtl -lSceUserService -lSceSystemService -lSceAppInstUtil
-SRCS := src/main.c src/http_server.c src/app_background.c $(INSTALLER_COMMON_SRCS)
+SRCS := src/main.c src/http_server.c src/app_background.c src/app_close.c $(INSTALLER_COMMON_SRCS)
 ELF := installer.elf
 
 # One version per make invocation, including dirty-tree builds.
@@ -33,7 +33,9 @@ APP_PAGE := build/autoloader/index.html
 HOST_PAGE := build/host/index.html
 STAGE := frontend/dist
 REGISTRY := include/file_registry.h include/file_registry.c
-ICONS := assets/icon0.png assets/icon.ico assets/pic0.png
+ICONS := assets/icon0.png assets/icon.ico
+# BC7 DDS for the home screen; committed, so the build needs no encoder.
+BACKGROUND := assets/pic0.dds
 INSTALLER_LOGO := frontend/installer-page/logo.png
 HOST_PAYLOAD ?= $(ELF)
 PAYLOAD_TAG ?= $(shell git -C third_party/ps5-unified-autoloader describe --tags --always 2>/dev/null || echo v0.1.6-e7093cd)
@@ -75,8 +77,9 @@ assets/icon0.png: assets/icon.svg tools/gen_icons.py
 	$(PYTHON) tools/gen_icons.py
 assets/icon.ico: assets/icon0.png
 	@test -f $@ || $(PYTHON) tools/gen_icons.py
-assets/pic0.png: assets/background.jpg tools/gen_icons.py
-	$(PYTHON) tools/gen_icons.py
+# Regenerate the home-screen DDS from assets/background.jpg (numpy + Pillow).
+pic0:
+	$(PYTHON) tools/gen_pic0_dds.py
 
 assets/logo.png: assets/icon-source.png tools/gen_icons.py
 	$(PYTHON) tools/gen_icons.py
@@ -110,7 +113,7 @@ registry: version page $(INSTALLER_LOGO)
 	@echo "$(BUILD_VERSION)" > $(STAGE)/VERSION
 	$(PYTHON) tools/gen_file_registry.py $(STAGE) $(word 1,$(REGISTRY)) $(word 2,$(REGISTRY))
 
-$(ELF): registry icons $(SRCS) $(wildcard include/*.h) $(INSTALLER_COMMON_HEADERS)
+$(ELF): registry icons $(BACKGROUND) $(SRCS) $(wildcard include/*.h) $(INSTALLER_COMMON_HEADERS)
 	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $(SRCS) include/file_registry.c $(LIBS)
 	$(STRIP) $@
 
@@ -137,4 +140,4 @@ clean:
 	rm -rf $(STAGE) build/autoloader build/host
 	rm -f $(ELF) $(REGISTRY) include/wkali_version.h relapse-autoloader-host.py
 
-.PHONY: all version print-version test test-native icons payload-deps page registry host dev clean
+.PHONY: all version print-version test test-native icons pic0 payload-deps page registry host dev clean

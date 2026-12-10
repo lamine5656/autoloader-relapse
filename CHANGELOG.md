@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file.
 
+## 1.0.4 (L92)
+
+* Homescreen background now shows. The home screen reads `sce_sys/pic0.dds`
+  (and `pic1.dds` for the launch screen), a BC7 DDS with a DX10 header; the
+  `pic0.png` of 1.0.3 was ignored. `tools/gen_pic0_dds.py` builds the DDS from
+  `assets/background.jpg`, and the installer writes both files and installs the
+  title again.
+* The app closes by itself after the exploit. The page runs inside the console
+  browser, which a web page cannot close; the installer ELF runs in elfldr, so
+  it asks the system to end the app in front 1.2 s after `/exit`.
+
 ## 1.0.3 (L92)
 
 * The app now ends for real after the exploit: the process stops with

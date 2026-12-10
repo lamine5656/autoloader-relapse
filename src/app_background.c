@@ -1,9 +1,11 @@
 /*
- * Homescreen background for the installed app.
+ * Homescreen background of the installed app.
  *
- * The home screen shows the picture at sce_sys/pic0.png of the title, and it
- * reads that picture only when the title is installed. So the file is written
- * first, then the title directory is installed again.
+ * The home screen shows the pictures at sce_sys/pic0.dds (behind the focused
+ * tile) and sce_sys/pic1.dds (while the title starts) of the title, and it
+ * reads them only when the title is installed. They must be DDS files with a
+ * DX10 header in BC7: a PNG with the same name is ignored. So the files are
+ * written first, then the title directory is installed again.
  *
  * The shared installer helper (remote-loader) only writes param.json and
  * icon0.png, so this step is done here, after it.
@@ -35,7 +37,7 @@
   extern const uint8_t name[];                                                \
   extern const size_t name##_size;
 
-INCASSET(pic0_png, INSTALLER_BACKGROUND_PNG);
+INCASSET(pic0_dds, INSTALLER_BACKGROUND_DDS);
 
 int sceAppInstUtilInitialize(void);
 int sceAppInstUtilTerminate(void);
@@ -74,9 +76,27 @@ static int write_file(const char *path, const uint8_t *data, size_t size) {
     return wrote == size ? 0 : -1;
 }
 
+/* Writes one pictures file; 0 when it is in place, 1 when it was written,
+ * -1 on failure. */
+static int place_picture(const char *name) {
+    char path[256];
+    snprintf(path, sizeof(path), "/user/app/%s/sce_sys/%s", WKAL_TITLE_ID, name);
+
+    if (same_content(path, pic0_dds, pic0_dds_size))
+        return 0;
+
+    if (write_file(path, pic0_dds, pic0_dds_size) != 0) {
+        installer_log(INSTALLER_LOG_PREFIX " Failed to write %s (errno: %d)\n",
+                      name, errno);
+        return -1;
+    }
+    installer_log(INSTALLER_LOG_PREFIX " Wrote %s (%u bytes).\n",
+                  name, (unsigned int)pic0_dds_size);
+    return 1;
+}
+
 int installer_apply_app_background(void) {
     char base_dir[256];
-    char pic_path[256];
     struct stat st;
 
     snprintf(base_dir, sizeof(base_dir), "/user/app/%s", WKAL_TITLE_ID);
@@ -85,18 +105,19 @@ int installer_apply_app_background(void) {
         return -1;
     }
 
-    snprintf(pic_path, sizeof(pic_path), "/user/app/%s/sce_sys/pic0.png", WKAL_TITLE_ID);
-    if (same_content(pic_path, pic0_png, pic0_png_size)) {
-        installer_log(INSTALLER_LOG_PREFIX " Background picture already in place.\n");
+    /* pic0.dds is the tile background, pic1.dds the launch one. The system
+     * expects both or neither, so both get the same picture. */
+    int wrote = 0;
+    int rc0 = place_picture("pic0.dds");
+    int rc1 = place_picture("pic1.dds");
+    if (rc0 < 0 || rc1 < 0)
+        return -1;
+    wrote = rc0 > 0 || rc1 > 0;
+
+    if (!wrote) {
+        installer_log(INSTALLER_LOG_PREFIX " Background pictures already in place.\n");
         return 0;
     }
-
-    if (write_file(pic_path, pic0_png, pic0_png_size) != 0) {
-        installer_log(INSTALLER_LOG_PREFIX " Failed to write pic0.png (errno: %d)\n", errno);
-        return -1;
-    }
-    installer_log(INSTALLER_LOG_PREFIX " Background picture written (%u bytes).\n",
-                  (unsigned int)pic0_png_size);
 
     int (*install_title_dir)(const char *, const char *, void *) = 0;
     uint32_t handle;
@@ -119,6 +140,6 @@ int installer_apply_app_background(void) {
         return -1;
     }
 
-    installer_log(INSTALLER_LOG_PREFIX " Background picture registered.\n");
+    installer_log(INSTALLER_LOG_PREFIX " Background pictures registered.\n");
     return 0;
 }

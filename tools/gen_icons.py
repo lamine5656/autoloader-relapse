@@ -8,7 +8,6 @@ Outputs:
   assets/icon0.png                        PS5 homescreen icon (512x512)
   assets/icon.ico                         Windows .exe icon (16-256px)
   assets/logo.png                         small logo for the installer page
-  assets/pic0.png                         homescreen background (1920x1080)
 
 Rendering: rsvg-convert when available (installed in the ps5-webkit-autoloader-sdk
 docker image), qlmanage as the built-in macOS fallback. Run via `make icons`.
@@ -29,9 +28,6 @@ SOURCE_HREF = "icon-source.png"
 ICON0 = os.path.join(ROOT, "assets", "icon0.png")
 ICON_ICO = os.path.join(ROOT, "assets", "icon.ico")
 LOGO = os.path.join(ROOT, "assets", "logo.png")
-BACKGROUND = os.path.join(ROOT, "assets", "background.jpg")
-PIC0 = os.path.join(ROOT, "assets", "pic0.png")
-PIC_SIZE = (1920, 1080)
 
 VIEWBOX = 1024
 ART_RADIUS = 510.04  # outermost extent of the master art (ring reaches y=1022.08)
@@ -173,20 +169,8 @@ def main():
         with open(ICON_ICO, "wb") as f:
             f.write(build_ico(pngs))
 
-        # Homescreen background (sce_sys/pic0.png). The home screen reads it
-        # only when the title is installed, so src/app_background.c writes it
-        # and installs the title again.
-        if os.path.exists(BACKGROUND):
-            if not shutil.which("rsvg-convert"):
-                sys.exit("Error: assets/pic0.png needs rsvg-convert (install librsvg).")
-            background_path = os.path.join(tmp, "pic0.svg")
-            with open(background_path, "w") as f:
-                f.write(build_background_svg(BACKGROUND, *PIC_SIZE))
-            with open(PIC0, "wb") as f:
-                f.write(rsvg_render_box(background_path, *PIC_SIZE))
-
     print("Generated icon assets from assets/icon.svg:")
-    for path in (ICON0, ICON_ICO, LOGO, PIC0):
+    for path in (ICON0, ICON_ICO, LOGO):
         print(f"  {os.path.relpath(path, ROOT)} ({os.path.getsize(path)} bytes)")
     return 0
 
