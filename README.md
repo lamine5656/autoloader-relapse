@@ -17,14 +17,14 @@
 
 ### Already jailbroken
 
-1. Download `webkit-autoloader-installer_vX.Y.Z.elf` from the [Releases](https://github.com/lamine5656/autoloader-relapse/releases) page.
+1. Download `relapse-autoloader-installer_vX.Y.Z.elf` from the [Releases](https://github.com/lamine5656/autoloader-relapse/releases) page.
 2. Send it to the PS5 with `elfldr`, or launch it from Payload Manager.
 3. The installer opens the browser, caches the page, creates the **Relapse Autoloader** app, and exits.
 4. **Reboot once**, then launch **Relapse Autoloader** from the homescreen.
 
 ### Not jailbroken yet
 
-1. Download `webkit-autoloader-host.py` (or the `.exe`) from [Releases](https://github.com/lamine5656/autoloader-relapse/releases) and run it on a PC on the same network.
+1. Download `relapse-autoloader-host.py` (or the `.exe`) from [Releases](https://github.com/lamine5656/autoloader-relapse/releases) and run it on a PC on the same network.
 2. On the PS5, set the network DNS server to the PC IP address.
 3. Open **User's Guide** from Settings to run the installer.
 4. **Reboot once**, then launch **Relapse Autoloader** from the homescreen.

@@ -73,7 +73,7 @@ The build stages the upstream remote-loader sources without patching them:
   Docker provides the SDK and libmicrohttpd from remote-loader's Docker recipe.
 - `make host HOST_PAYLOAD=<installer.elf>`: build the modular setup page carrying
   that installer, then package it via remote-loader's `tools/build_host.py` into
-  `webkit-autoloader-host.py`.
+  `relapse-autoloader-host.py`.
   Use a versioned ELF path outside the native `installer.elf` target when building
   the host on a machine without the SDK.
 - `make dev`: serve the generated page on localhost:8123.

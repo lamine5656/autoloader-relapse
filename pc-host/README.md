@@ -2,7 +2,7 @@
 
 The setup host is built by remote-loader's `tools/build_host.py`; this
 repository does not maintain a separate DNS/HTTPS implementation. The generated
-`webkit-autoloader-host_v<version>.py` embeds the Wobkot-based modular page carrying
+`relapse-autoloader-host_v<version>.py` embeds the Wobkot-based modular page carrying
 the installer ELF and a TLS certificate. The selection orchestrator invokes
 Wobkot Relapse on all supported firmwares.
 It needs only Python's standard library.
@@ -14,7 +14,7 @@ On systems requiring elevated privileges for ports 53/443, run the host with sud
 For a local HTTP check without DNS or HTTPS:
 
 ```sh
-python3 webkit-autoloader-host_v<version>.py --no-dns --no-https --http-port 8123
+python3 relapse-autoloader-host_v<version>.py --no-dns --no-https --http-port 8123
 ```
 
 Use `--help` for upstream host options. `--extract <directory>` extracts the
@@ -22,5 +22,5 @@ embedded page. Build both versioned artifacts with `./build_release.sh`, or buil
 only the host from an existing installer with:
 
 ```sh
-make host HOST_PAYLOAD=webkit-autoloader-installer_v<version>.elf
+make host HOST_PAYLOAD=relapse-autoloader-installer_v<version>.elf
 ```

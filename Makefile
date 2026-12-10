@@ -43,7 +43,7 @@ AUTOLOAD_PAYLOAD_VIRTUAL ?= ps5-unified-autoloader-$(PAYLOAD_TAG).elf
 # different ELF, for example: make page PAYLOAD_BIN=build/deps/autoload.elf
 PAYLOAD_BIN ?= build/deps/hyperhen.elf
 PAYLOAD_NAME ?= $(notdir $(PAYLOAD_BIN))
-HOST_PAYLOAD_VIRTUAL ?= $(if $(filter-out installer.elf,$(notdir $(HOST_PAYLOAD))),$(notdir $(HOST_PAYLOAD)),webkit-autoloader-installer_v$(BUILD_VERSION).elf)
+HOST_PAYLOAD_VIRTUAL ?= $(if $(filter-out installer.elf,$(notdir $(HOST_PAYLOAD))),$(notdir $(HOST_PAYLOAD)),relapse-autoloader-installer_v$(BUILD_VERSION).elf)
 
 # Optional cache-repair hardware test builds; use make clean all when changing.
 SIMULATE ?= 0
@@ -123,13 +123,13 @@ host: $(HOST_PAYLOAD) payload-deps assets/icon.ico
 	    --payload-bin $(HOST_PAYLOAD)
 	$(PYTHON) $(LOADER)/tools/build_host.py \
 	    --dir build/host \
-	    --version $(BUILD_VERSION) --name "RELAPSE AUTOLOADER BY L92" --output webkit-autoloader-host.py
+	    --version $(BUILD_VERSION) --name "RELAPSE AUTOLOADER BY L92" --output relapse-autoloader-host.py
 
 dev: page
 	$(PYTHON) -m http.server 8123 --bind 127.0.0.1 --directory build/autoloader
 
 clean:
 	rm -rf $(STAGE) build/autoloader build/host
-	rm -f $(ELF) $(REGISTRY) include/wkali_version.h webkit-autoloader-host.py
+	rm -f $(ELF) $(REGISTRY) include/wkali_version.h relapse-autoloader-host.py
 
 .PHONY: all version print-version test test-native icons payload-deps page registry host dev clean
