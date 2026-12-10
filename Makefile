@@ -11,7 +11,7 @@ CFLAGS := -Os -Wall -ffunction-sections -fdata-sections -Iinclude -I$(INSTALLER_
 LDFLAGS := -Wl,--gc-sections
 LIBS := $(TARGET)/lib/libmicrohttpd.a -L$(TARGET)/lib -lpthread \
         -lSceNetCtl -lSceUserService -lSceSystemService -lSceAppInstUtil
-SRCS := src/main.c src/http_server.c $(INSTALLER_COMMON_SRCS)
+SRCS := src/main.c src/http_server.c src/app_background.c $(INSTALLER_COMMON_SRCS)
 ELF := installer.elf
 
 # One version per make invocation, including dirty-tree builds.
@@ -33,7 +33,7 @@ APP_PAGE := build/autoloader/index.html
 HOST_PAGE := build/host/index.html
 STAGE := frontend/dist
 REGISTRY := include/file_registry.h include/file_registry.c
-ICONS := assets/icon0.png assets/icon.ico
+ICONS := assets/icon0.png assets/icon.ico assets/pic0.png
 INSTALLER_LOGO := frontend/installer-page/logo.png
 HOST_PAYLOAD ?= $(ELF)
 PAYLOAD_TAG ?= $(shell git -C third_party/ps5-unified-autoloader describe --tags --always 2>/dev/null || echo v0.1.6-e7093cd)
@@ -75,6 +75,8 @@ assets/icon0.png: assets/icon.svg tools/gen_icons.py
 	$(PYTHON) tools/gen_icons.py
 assets/icon.ico: assets/icon0.png
 	@test -f $@ || $(PYTHON) tools/gen_icons.py
+assets/pic0.png: assets/background.jpg tools/gen_icons.py
+	$(PYTHON) tools/gen_icons.py
 
 assets/logo.png: assets/icon-source.png tools/gen_icons.py
 	$(PYTHON) tools/gen_icons.py

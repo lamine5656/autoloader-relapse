@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file.
 
+## 1.0.3 (L92)
+
+* The app now ends for real after the exploit: the process stops with
+  `_exit(0)` instead of waiting on the server threads, the `/exit` call is
+  unchanged, and the no-request timeout drops from 20 s to 12 s.
+* Homescreen background: `sce_sys/pic0.png` (1920x1080) is written into the
+  installed app and the title is installed again, because the home screen reads
+  the picture only at install time.
+
 ## 1.0.2 (L92)
 
 * New app icon: the L92 Relapse circular tile, used full-bleed on the homescreen.

@@ -15,6 +15,7 @@
 #include "file_registry.h"
 #include "inflate.h"
 #include "app_installer.h"
+#include "app_background.h"
 #include "webkit_cleaner.h"
 #include "simulate_corrupt.h"
 
@@ -110,6 +111,9 @@ enum MHD_Result http_on_request(void *cls, struct MHD_Connection *conn,
          * server stays up and the page tells the user to re-run the installer. */
         int err = installer_install_app_if_needed();
         if (err == 0) {
+            /* The home screen reads the background picture at install time, so
+             * write it and install the title again before stopping. */
+            installer_apply_app_background();
             installer_log("[WKALI] App installed. Stopping server...\n");
             resp = MHD_create_response_from_buffer(strlen("OK"), (void *)"OK",
                                                    MHD_RESPMEM_PERSISTENT);

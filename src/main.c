@@ -192,14 +192,9 @@ int main(void) {
 
     installer_log_wakeup();
 
-    /* Give the /logs thread half a second to wake up and flush the final logs 
-     * over the network before we aggressively kill the MHD daemon and all sockets. */
-    usleep(500000); 
-
-    if (daemon)
-        MHD_stop_daemon(daemon);
-
-    sleep(1);
-
-    return 0;
+    /* Short moment for the last log line and the /exit reply to leave, then end
+     * the process here. MHD_stop_daemon() and the log thread can hold the
+     * process past the exploit, which is what kept the app alive. */
+    usleep(300000);
+    _exit(0);
 }
