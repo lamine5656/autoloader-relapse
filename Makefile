@@ -34,7 +34,7 @@ HOST_PAGE := build/host/index.html
 STAGE := frontend/dist
 REGISTRY := include/file_registry.h include/file_registry.c
 ICONS := assets/icon0.png assets/icon.ico
-INSTALLER_LOGO := frontend/installer-page/logo.svg
+INSTALLER_LOGO := frontend/installer-page/logo.png
 HOST_PAYLOAD ?= $(ELF)
 PAYLOAD_TAG ?= $(shell git -C third_party/ps5-unified-autoloader describe --tags --always 2>/dev/null || echo v0.1.6-e7093cd)
 AUTOLOAD_PAYLOAD_VIRTUAL ?= ps5-unified-autoloader-$(PAYLOAD_TAG).elf
@@ -76,7 +76,9 @@ assets/icon0.png: assets/icon.svg tools/gen_icons.py
 assets/icon.ico: assets/icon0.png
 	@test -f $@ || $(PYTHON) tools/gen_icons.py
 
-$(INSTALLER_LOGO): assets/icon.svg
+assets/logo.png: assets/icon-source.png tools/gen_icons.py
+	$(PYTHON) tools/gen_icons.py
+$(INSTALLER_LOGO): assets/logo.png
 	cp $< $@
 
 payload-deps:
@@ -100,6 +102,7 @@ registry: version page $(INSTALLER_LOGO)
 	rm -rf $(STAGE)
 	@mkdir -p $(STAGE)/app/$(BUILD_VERSION)
 	cp frontend/installer-page/index.html frontend/installer-page/style.css $(INSTALLER_LOGO) $(STAGE)/
+	cp assets/background.jpg $(STAGE)/background.jpg
 	cp frontend/pointer/index.html $(STAGE)/app/index.html
 	cp -R build/autoloader/. $(STAGE)/app/$(BUILD_VERSION)/
 	@echo "$(BUILD_VERSION)" > $(STAGE)/VERSION

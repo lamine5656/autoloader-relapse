@@ -7,10 +7,12 @@ every generated asset gets a dark background and ~10% padding added.
 Outputs:
   assets/icon0.png                        PS5 homescreen icon (512x512)
   assets/icon.ico                         Windows .exe icon (16-256px)
+  assets/logo.png                         small logo for the installer page
 
 Rendering: rsvg-convert when available (installed in the ps5-webkit-autoloader-sdk
 docker image), qlmanage as the built-in macOS fallback. Run via `make icons`.
 """
+import base64
 import os
 import re
 import shutil
@@ -21,8 +23,11 @@ import tempfile
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 MASTER = os.path.join(ROOT, "assets", "icon.svg")
+SOURCE_PNG = os.path.join(ROOT, "assets", "icon-source.png")
+SOURCE_HREF = "icon-source.png"
 ICON0 = os.path.join(ROOT, "assets", "icon0.png")
 ICON_ICO = os.path.join(ROOT, "assets", "icon.ico")
+LOGO = os.path.join(ROOT, "assets", "logo.png")
 
 VIEWBOX = 1024
 ART_RADIUS = 510.04  # outermost extent of the master art (ring reaches y=1022.08)
@@ -38,7 +43,16 @@ BG_GRADIENT = """    <radialGradient id="wkalBg" cx="50%" cy="50%" r="75%">
 
 
 def build_wrapper_svg(master_src):
-    """Master SVG re-wrapped with a dark background and ~10% padding."""
+    """Master SVG re-wrapped with a dark background and ~10% padding.
+
+    A master marked data-fullbleed="true" is a finished raster tile: it is
+    rendered as-is, with the PNG embedded because rsvg renders a temp copy.
+    """
+    if 'data-fullbleed="true"' in master_src:
+        with open(SOURCE_PNG, "rb") as f:
+            encoded = base64.b64encode(f.read()).decode("ascii")
+        return master_src.replace(SOURCE_HREF, "data:image/png;base64," + encoded)
+
     defs = re.search(r"<defs>(.*?)</defs>", master_src, re.S)
     art = re.search(r"</defs>(.*?)</svg>", master_src, re.S)
     if not defs or not art:
@@ -127,12 +141,14 @@ def main():
         # PS5 homescreen icon (512x512) and Windows .exe icon (16-256px)
         with open(ICON0, "wb") as f:
             f.write(render(wrapper_path, 512))
+        with open(LOGO, "wb") as f:
+            f.write(render(wrapper_path, 256))
         pngs = [(size, render(wrapper_path, size)) for size in ICO_SIZES]
         with open(ICON_ICO, "wb") as f:
             f.write(build_ico(pngs))
 
     print("Generated icon assets from assets/icon.svg:")
-    for path in (ICON0, ICON_ICO):
+    for path in (ICON0, ICON_ICO, LOGO):
         print(f"  {os.path.relpath(path, ROOT)} ({os.path.getsize(path)} bytes)")
     return 0
 

@@ -117,7 +117,8 @@ The cache layout is:
 
 ```text
 /index.html                  installer/cache entry
-/logo.svg                    installer logo asset
+/logo.png                    installer logo asset (from assets/icon-source.png)
+/background.jpg              dimmed artwork behind the installer page
 /cache.appcache              generated manifest
 /app/index.html              stable homescreen pointer
 /app/<version>/index.html    unified autoloader page (orchestrator + exploit assets)

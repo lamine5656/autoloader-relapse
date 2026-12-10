@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## 1.0.2 (L92)
+
+* New app icon: the L92 Relapse circular tile, used full-bleed on the homescreen.
+* New background: the L92 Relapse artwork sits behind the installer page and
+  the pointer page, dimmed so the text stays readable.
+
 ## 1.0.1 (L92)
 
 * Homescreen app is now named **☠️☠️ L92 Relapse ☠️☠️**.

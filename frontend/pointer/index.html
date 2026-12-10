@@ -7,7 +7,9 @@
   html, body {
     height: 100%;
     margin: 0;
-    background: radial-gradient(70% 60% at 50% 0%, #101a33 0%, #05070f 70%);
+    background: #05070f url("/background.jpg") center center no-repeat;
+    -webkit-background-size: cover;
+    background-size: cover;
     color: #e2e8f0;
     font-family: -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif;
     display: -webkit-flex;
@@ -18,7 +20,17 @@
     justify-content: center;
     overflow: hidden;
   }
+  body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(4, 8, 18, 0.74);
+  }
   main {
+    position: relative;
     text-align: center;
     padding: 2rem;
   }

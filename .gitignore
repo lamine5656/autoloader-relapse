@@ -11,6 +11,8 @@ include/wkali_version.h
 assets/param.json
 assets/icon0.png
 assets/icon.ico
+assets/logo.png
+frontend/installer-page/logo.png
 frontend/installer-page/logo.svg
 frontend/dist/
 

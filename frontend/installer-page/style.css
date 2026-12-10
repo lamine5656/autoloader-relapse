@@ -25,8 +25,9 @@ html {
 body {
   min-height: 100%;
   font-family: -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif;
-  background: #05070f;
-  background: radial-gradient(120% 90% at 50% 0%, #101a33 0%, #05070f 65%);
+  background: #05070f url("/background.jpg") center center no-repeat;
+  -webkit-background-size: cover;
+  background-size: cover;
   color: var(--ink);
   display: -webkit-box;
   display: -webkit-flex;
@@ -42,8 +43,8 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Ambient background kept flat: blurred orbs are slow to paint and take the
- * whole view. */
+/* Flat dark veil over the artwork so the card text stays readable. No blurred
+ * layers: they are slow to paint and take the whole view. */
 .bg {
   position: fixed;
   top: 0;
@@ -51,6 +52,7 @@ body {
   right: 0;
   bottom: 0;
   z-index: 0;
+  background: rgba(4, 8, 18, 0.74);
 }
 
 .orb {
