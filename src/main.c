@@ -18,6 +18,7 @@
 #include <string.h>
 #include <sys/syscall.h>
 #include <sys/sysctl.h>
+#include <time.h>
 #include <unistd.h>
 
 #include "wkali.h"
@@ -65,6 +66,9 @@ static pid_t find_pid(const char *name) {
     free(buf);
     return pid;
 }
+
+/* Request counter owned by http_server.c. */
+extern atomic_int wkali_request_count;
 
 /* PS5 System Calls (Internal) */
 extern int sceNetCtlInit();
@@ -146,8 +150,23 @@ int main(void) {
     /* Main loop — runs until /install succeeds (which also installs the
      * homescreen app) and sets http_keep_running to 0 */
     int webkit_clear_attempts = 0;
+    /* This process is only a launcher: it serves the page and its payloads, then
+     * the page asks for /exit. Exit on our own too when the browser goes away
+     * or never shows up, so the ELF never stays in memory until a reboot. */
+    time_t last_activity = time(NULL);
+    int last_requests = atomic_load(&wkali_request_count);
 
     while (atomic_load(&http_keep_running)) {
+        int requests = atomic_load(&wkali_request_count);
+        if (requests != last_requests) {
+            last_requests = requests;
+            last_activity = time(NULL);
+        } else if (time(NULL) - last_activity >= WKAL_IDLE_EXIT_SECONDS) {
+            installer_log("[WKALI] No request for %d s. Stopping the server...\n",
+                          WKAL_IDLE_EXIT_SECONDS);
+            break;
+        }
+
         /* Check if the frontend requested a WebKit data clear */
         if (atomic_load(&webkit_data_cleared)) {
             atomic_store(&webkit_data_cleared, 0);

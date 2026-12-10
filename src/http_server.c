@@ -37,6 +37,10 @@ atomic_int install_completed = 0;
  * visible to the main loop. */
 atomic_int webkit_data_cleared = 0;
 
+/* Bumped on every request. The main loop uses it to notice that the browser
+ * has gone away and to exit instead of staying resident. */
+atomic_int wkali_request_count = 0;
+
 /* Wobkot supports PS5 3.00 through 13.60. Read the firmware from the
  * User-Agent, or a ?fw= argument for desktop testing. */
 static int firmware_supported(struct MHD_Connection *conn) {
@@ -67,6 +71,7 @@ enum MHD_Result http_on_request(void *cls, struct MHD_Connection *conn,
     (void)version;
     (void)upload_data;
     (void)upload_data_size;
+    atomic_fetch_add(&wkali_request_count, 1);
     /* Handle CORS Preflight (OPTIONS) */
     if (strcmp(method, "OPTIONS") == 0) {
         struct MHD_Response *resp =

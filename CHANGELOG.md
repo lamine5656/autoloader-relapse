@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## 1.0.1 (L92)
+
+* Homescreen app is now named **☠️☠️ L92 Relapse ☠️☠️**.
+* The app quits right after the exploit: the page asks the server for `/exit`,
+  and the server also stops itself after 20 s without a request. The ELF no
+  longer stays in memory.
+* Installer page rebuilt small: one 30rem card, one thin progress bar, no
+  blurred background circles.
+* Larger icon ring for the homescreen tile.
+
 ## 1.0.0 (L92)
 
 * Rebranded as **Relapse Autoloader by L92**, new icon.

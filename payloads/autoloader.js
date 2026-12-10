@@ -75,30 +75,45 @@ function fetchBytes(name) {
     .catch(() => null);
 }
 
+// The console app only serves this page and the payload. Ask it to stop once
+// the exploit has run, so the ELF does not stay in memory until a reboot.
+// Cross-origin when the page comes from the PC host, so failures are ignored;
+// the server also exits on its own after WKAL_IDLE_EXIT_SECONDS without a request.
+function stopInstaller() {
+  try {
+    const request = fetch("http://127.0.0.1:" + (typeof WKALI_PORT === "number" ? WKALI_PORT : 18181) + "/exit");
+    if (request && typeof request.catch === "function") request.catch(() => {});
+  } catch (e) {}
+}
+
 return async function (api) {
-  if (await isElfldrRunning(api)) {
-    await api.log("[+] ELF loader is already active on 127.0.0.1:9021. Nothing to do.", "success");
-    return;
+  try {
+    if (await isElfldrRunning(api)) {
+      await api.log("[+] ELF loader is already active on 127.0.0.1:9021. Nothing to do.", "success");
+      return;
+    }
+
+    if (await isJailbroken(api)) {
+      await api.log("[+] Process is already jailbroken (uid 0). Nothing to do.", "success");
+      return;
+    }
+
+    const choice = selectExploit();
+    const elfName = (api && api.args && api.args[0]) || "autoload.elf";
+
+    // One round trip: all assets download in parallel before the kernel exploit.
+    const [exploitCode, autoloadCode, elfBytes] = await Promise.all([
+      fetchText(choice.file, choice.fallback),
+      fetchText("payloads/autoload.js", "autoload.js"),
+      fetchBytes(elfName),
+    ]);
+
+    const exploitResult = await api.executePayload(exploitCode, choice.args || []);
+    if (exploitResult && exploitResult.failed)
+      throw new Error(choice.file + " failed; refusing to send the ELF payload");
+
+    await api.executePayload(autoloadCode, [elfName, elfBytes]);
+  } finally {
+    stopInstaller();
   }
-
-  if (await isJailbroken(api)) {
-    await api.log("[+] Process is already jailbroken (uid 0). Nothing to do.", "success");
-    return;
-  }
-
-  const choice = selectExploit();
-  const elfName = (api && api.args && api.args[0]) || "autoload.elf";
-
-  // One round trip: all assets download in parallel before the kernel exploit.
-  const [exploitCode, autoloadCode, elfBytes] = await Promise.all([
-    fetchText(choice.file, choice.fallback),
-    fetchText("payloads/autoload.js", "autoload.js"),
-    fetchBytes(elfName),
-  ]);
-
-  const exploitResult = await api.executePayload(exploitCode, choice.args || []);
-  if (exploitResult && exploitResult.failed)
-    throw new Error(choice.file + " failed; refusing to send the ELF payload");
-
-  await api.executePayload(autoloadCode, [elfName, elfBytes]);
 };

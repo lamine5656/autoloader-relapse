@@ -1,8 +1,7 @@
 :root {
-  --bg: #05070f;
-  --ink: #f8fafc;
+  --ink: #f1f5f9;
   --muted: #8ea0c0;
-  --line: rgba(148, 190, 255, 0.18);
+  --line: rgba(148, 190, 255, 0.16);
   --cyan: #22d3ee;
   --blue: #3b82f6;
   --violet: #a855f7;
@@ -17,17 +16,17 @@
   box-sizing: border-box;
 }
 
+/* The whole page is one column of at most 30rem: it has to fit the PS5
+ * browser without scrolling, so no fixed layers and no oversized art. */
 html {
   height: 100%;
 }
 
 body {
   min-height: 100%;
-}
-
-body {
   font-family: -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif;
-  background: var(--bg);
+  background: #05070f;
+  background: radial-gradient(120% 90% at 50% 0%, #101a33 0%, #05070f 65%);
   color: var(--ink);
   display: -webkit-box;
   display: -webkit-flex;
@@ -38,74 +37,24 @@ body {
   -webkit-box-pack: center;
   -webkit-justify-content: center;
   justify-content: center;
-  padding: 4vh 4vw;
+  padding: 24px 20px;
   overflow-x: hidden;
   -webkit-tap-highlight-color: transparent;
 }
 
-/* ---------- ambient background ---------- */
-
+/* Ambient background kept flat: blurred orbs are slow to paint and take the
+ * whole view. */
 .bg {
   position: fixed;
   top: 0;
   left: 0;
-  width: 100%;
-  height: 100%;
+  right: 0;
+  bottom: 0;
   z-index: 0;
-  overflow: hidden;
-  background:
-    -webkit-radial-gradient(50% 0%, 70% 60%, #101a33 0%, #05070f 70%);
-  background:
-    radial-gradient(70% 60% at 50% 0%, #101a33 0%, #05070f 70%);
 }
 
 .orb {
-  position: absolute;
-  display: block;
-  border-radius: 50%;
-  -webkit-filter: blur(70px);
-  filter: blur(70px);
-  opacity: 0.55;
-  -webkit-animation: drift 18s ease-in-out infinite alternate;
-  animation: drift 18s ease-in-out infinite alternate;
-}
-
-.orb-a {
-  width: 46vmin;
-  height: 46vmin;
-  left: -8vmin;
-  top: -10vmin;
-  background: #1d4ed8;
-}
-
-.orb-b {
-  width: 52vmin;
-  height: 52vmin;
-  right: -12vmin;
-  top: 8vmin;
-  background: #7c3aed;
-  -webkit-animation-delay: -6s;
-  animation-delay: -6s;
-}
-
-.orb-c {
-  width: 40vmin;
-  height: 40vmin;
-  left: 30%;
-  bottom: -18vmin;
-  background: #0e7490;
-  -webkit-animation-delay: -11s;
-  animation-delay: -11s;
-}
-
-@-webkit-keyframes drift {
-  from { -webkit-transform: translate3d(0, 0, 0) scale(1); }
-  to { -webkit-transform: translate3d(4vmin, 3vmin, 0) scale(1.15); }
-}
-
-@keyframes drift {
-  from { transform: translate3d(0, 0, 0) scale(1); }
-  to { transform: translate3d(4vmin, 3vmin, 0) scale(1.15); }
+  display: none;
 }
 
 /* ---------- card ---------- */
@@ -118,16 +67,15 @@ main,
 
 .card {
   width: 100%;
-  max-width: 46rem;
-  padding: 3rem 3rem 2.25rem;
-  border-radius: 28px;
+  max-width: 30rem;
+  padding: 28px 28px 22px;
+  border-radius: 20px;
   border: 1px solid var(--line);
-  background:
-    -webkit-linear-gradient(160deg, rgba(30, 41, 59, 0.92) 0%, rgba(9, 13, 24, 0.96) 100%);
-  background:
-    linear-gradient(160deg, rgba(30, 41, 59, 0.92) 0%, rgba(9, 13, 24, 0.96) 100%);
-  -webkit-box-shadow: 0 40px 90px -30px rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  box-shadow: 0 40px 90px -30px rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  background: #0b1220;
+  background: -webkit-linear-gradient(160deg, #131f36 0%, #0a1120 100%);
+  background: linear-gradient(160deg, #131f36 0%, #0a1120 100%);
+  -webkit-box-shadow: 0 24px 60px -28px rgba(0, 0, 0, 0.9);
+  box-shadow: 0 24px 60px -28px rgba(0, 0, 0, 0.9);
   text-align: center;
 }
 
@@ -141,22 +89,15 @@ main,
   -webkit-box-pack: center;
   -webkit-justify-content: center;
   justify-content: center;
-  gap: 1.25rem;
-  margin-bottom: 2.25rem;
+  gap: 14px;
+  margin-bottom: 22px;
 }
 
 .logo-wrap {
-  position: relative;
-  width: 5.5rem;
-  height: 5.5rem;
   -webkit-flex: 0 0 auto;
   flex: 0 0 auto;
-  border-radius: 22px;
-  padding: 0.5rem;
-  background: -webkit-linear-gradient(140deg, rgba(34, 211, 238, 0.32), rgba(168, 85, 247, 0.32));
-  background: linear-gradient(140deg, rgba(34, 211, 238, 0.32), rgba(168, 85, 247, 0.32));
-  -webkit-box-shadow: 0 0 40px rgba(59, 130, 246, 0.35);
-  box-shadow: 0 0 40px rgba(59, 130, 246, 0.35);
+  width: 52px;
+  height: 52px;
 }
 
 .logo {
@@ -171,34 +112,25 @@ main,
 
 .eyebrow {
   display: block;
-  font-size: 0.8rem;
-  letter-spacing: 0.32em;
+  font-size: 0.7rem;
+  letter-spacing: 0.24em;
   text-transform: uppercase;
   color: var(--cyan);
-  margin-bottom: 0.4rem;
+  margin-bottom: 4px;
 }
 
 h1 {
-  font-size: 2.35rem;
-  line-height: 1.1;
+  font-size: 1.4rem;
+  line-height: 1.2;
   font-weight: 600;
-  letter-spacing: -0.01em;
-  background: -webkit-linear-gradient(90deg, #ffffff 0%, #b6d4ff 100%);
-  background: linear-gradient(90deg, #ffffff 0%, #b6d4ff 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
   color: #fff;
 }
 
 .status {
-  font-size: 1.5rem;
+  font-size: 1.05rem;
   font-weight: 600;
-  letter-spacing: -0.01em;
-  margin-bottom: 0.65rem;
+  margin-bottom: 6px;
   color: #dbeafe;
-  -webkit-transition: color 0.2s ease;
-  transition: color 0.2s ease;
 }
 
 #status.success {
@@ -210,105 +142,63 @@ h1 {
 }
 
 .detail {
-  font-size: 1.05rem;
-  line-height: 1.55;
+  font-size: 0.85rem;
+  line-height: 1.5;
   color: var(--muted);
-  min-height: 1.6rem;
-  margin-bottom: 2rem;
+  min-height: 1.2rem;
+  margin-bottom: 26px;
+  white-space: pre-line;
 }
 
-/* ---------- progress ---------- */
+/* ---------- progress: one thin bar ---------- */
 
 .progress {
   position: relative;
   width: 100%;
-  height: 3.1rem;
+  height: 8px;
   border-radius: 999px;
-  border: 1px solid rgba(148, 190, 255, 0.22);
-  background: rgba(2, 6, 23, 0.85);
-  -webkit-box-shadow: inset 0 2px 12px rgba(0, 0, 0, 0.7);
-  box-shadow: inset 0 2px 12px rgba(0, 0, 0, 0.7);
-  overflow: hidden;
+  background: rgba(148, 190, 255, 0.14);
 }
 
 #progressBar {
   position: absolute;
   top: 0;
   left: 0;
-  height: 100%;
   width: 100%;
+  height: 100%;
   border-radius: 999px;
-  overflow: hidden;
-  background: -webkit-linear-gradient(90deg, var(--blue) 0%, var(--cyan) 45%, var(--violet) 100%);
-  background: linear-gradient(90deg, var(--blue) 0%, var(--cyan) 45%, var(--violet) 100%);
+  background: -webkit-linear-gradient(90deg, var(--blue) 0%, var(--cyan) 55%, var(--violet) 100%);
+  background: linear-gradient(90deg, var(--blue) 0%, var(--cyan) 55%, var(--violet) 100%);
   -webkit-transform: scaleX(0);
   transform: scaleX(0);
   -webkit-transform-origin: left center;
   transform-origin: left center;
-  -webkit-transition: -webkit-transform 0.35s ease-out;
-  transition: transform 0.35s ease-out;
-  -webkit-box-shadow: 0 0 30px rgba(34, 211, 238, 0.55);
-  box-shadow: 0 0 30px rgba(34, 211, 238, 0.55);
+  -webkit-transition: -webkit-transform 0.3s ease-out;
+  transition: transform 0.3s ease-out;
 }
 
 .sheen {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 45%;
-  height: 100%;
-  background: -webkit-linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.55) 50%, rgba(255, 255, 255, 0) 100%);
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.55) 50%, rgba(255, 255, 255, 0) 100%);
-  -webkit-animation: sheen 2.2s linear infinite;
-  animation: sheen 2.2s linear infinite;
-}
-
-@-webkit-keyframes sheen {
-  from { -webkit-transform: translateX(-120%); }
-  to { -webkit-transform: translateX(260%); }
-}
-
-@keyframes sheen {
-  from { transform: translateX(-120%); }
-  to { transform: translateX(260%); }
+  display: none;
 }
 
 #percent {
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  display: -webkit-box;
-  display: -webkit-flex;
-  display: flex;
-  -webkit-box-align: center;
-  -webkit-align-items: center;
-  align-items: center;
-  -webkit-box-pack: center;
-  -webkit-justify-content: center;
-  justify-content: center;
-  font-size: 1rem;
+  right: 0;
+  top: -1.4rem;
+  font-size: 0.75rem;
   font-weight: 700;
-  letter-spacing: 0.04em;
-  color: #fff;
-  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
-  z-index: 2;
-  pointer-events: none;
+  letter-spacing: 0.06em;
+  color: #b9c9e2;
 }
 
 #progress.success #progressBar {
   background: -webkit-linear-gradient(90deg, #059669 0%, var(--ok) 100%);
   background: linear-gradient(90deg, #059669 0%, var(--ok) 100%);
-  -webkit-box-shadow: 0 0 30px rgba(52, 211, 153, 0.5);
-  box-shadow: 0 0 30px rgba(52, 211, 153, 0.5);
 }
 
 #progress.error #progressBar {
   background: -webkit-linear-gradient(90deg, #be123c 0%, var(--bad) 100%);
   background: linear-gradient(90deg, #be123c 0%, var(--bad) 100%);
-  -webkit-box-shadow: 0 0 30px rgba(251, 113, 133, 0.45);
-  box-shadow: 0 0 30px rgba(251, 113, 133, 0.45);
 }
 
 #progress.indeterminate #progressBar {
@@ -337,37 +227,36 @@ h1 {
   justify-content: center;
   -webkit-flex-wrap: wrap;
   flex-wrap: wrap;
-  gap: 0.6rem;
+  gap: 6px;
   list-style: none;
-  margin: 1.5rem 0 0;
+  margin: 26px 0 0;
 }
 
 .step {
-  font-size: 0.8rem;
-  letter-spacing: 0.06em;
+  font-size: 0.65rem;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted);
-  padding: 0.45rem 0.95rem;
+  padding: 5px 10px;
   border-radius: 999px;
   border: 1px solid var(--line);
-  background: rgba(148, 190, 255, 0.06);
 }
 
 /* ---------- log ---------- */
 
 #logContainer {
-  margin-top: 1.75rem;
+  margin-top: 20px;
   width: 100%;
-  height: 10rem;
+  height: 7rem;
   overflow-y: auto;
   text-align: left;
-  padding: 0.9rem 1.1rem;
-  border-radius: 16px;
+  padding: 10px 12px;
+  border-radius: 12px;
   border: 1px solid var(--line);
-  background: rgba(2, 6, 23, 0.9);
+  background: #060a13;
   font-family: "SFMono-Regular", Menlo, Monaco, "Cascadia Mono", monospace;
-  font-size: 0.78rem;
-  line-height: 1.65;
+  font-size: 0.68rem;
+  line-height: 1.6;
   color: #9fb3d1;
   white-space: pre-wrap;
   word-wrap: break-word;
@@ -378,8 +267,8 @@ h1 {
 }
 
 #footer {
-  margin-top: 1.75rem;
-  font-size: 0.75rem;
+  margin-top: 18px;
+  font-size: 0.65rem;
   letter-spacing: 0.04em;
   color: #5b6b88;
 }
@@ -402,27 +291,28 @@ h1 {
   -webkit-box-pack: center;
   -webkit-justify-content: center;
   justify-content: center;
-  background: rgba(2, 6, 23, 0.86);
+  padding: 20px;
+  background: rgba(2, 6, 23, 0.88);
 }
 
 .repair-card {
-  max-width: 34rem;
-  padding: 2.25rem;
+  max-width: 26rem;
+  padding: 24px;
   text-align: center;
 }
 
 .repair-card h2 {
-  font-size: 1.55rem;
+  font-size: 1.1rem;
   font-weight: 600;
   color: #fcd34d;
-  margin-bottom: 1rem;
+  margin-bottom: 10px;
 }
 
 .repair-card p {
-  font-size: 1rem;
-  line-height: 1.6;
+  font-size: 0.85rem;
+  line-height: 1.55;
   color: #cbd5e1;
-  margin-bottom: 1.75rem;
+  margin-bottom: 20px;
 }
 
 .actions {
@@ -432,7 +322,7 @@ h1 {
   -webkit-box-pack: center;
   -webkit-justify-content: center;
   justify-content: center;
-  gap: 0.9rem;
+  gap: 10px;
 }
 
 .actions[hidden] {
@@ -440,21 +330,19 @@ h1 {
 }
 
 .btn {
-  font-size: 1rem;
+  font-size: 0.85rem;
   font-weight: 600;
   font-family: inherit;
   color: #fff;
-  padding: 0.8rem 1.6rem;
+  padding: 10px 16px;
   border: none;
-  border-radius: 14px;
+  border-radius: 12px;
   cursor: pointer;
 }
 
 .btn.primary {
   background: -webkit-linear-gradient(90deg, var(--blue) 0%, var(--cyan) 100%);
   background: linear-gradient(90deg, var(--blue) 0%, var(--cyan) 100%);
-  -webkit-box-shadow: 0 12px 30px -12px rgba(34, 211, 238, 0.9);
-  box-shadow: 0 12px 30px -12px rgba(34, 211, 238, 0.9);
 }
 
 .btn.secondary {
@@ -465,48 +353,17 @@ h1 {
   display: none !important;
 }
 
-#detail {
-  white-space: pre-line;
-}
-
 @media (max-width: 640px) {
-  body {
-    padding: 3vh 3vw;
-  }
-
   .card {
-    padding: 2rem 1.35rem 1.6rem;
-    border-radius: 22px;
-  }
-
-  .brand {
-    -webkit-box-orient: vertical;
-    -webkit-flex-direction: column;
-    flex-direction: column;
-    gap: 0.9rem;
-  }
-
-  .brand-text {
-    text-align: center;
+    padding: 20px 18px 16px;
+    border-radius: 16px;
   }
 
   h1 {
-    font-size: 1.85rem;
-  }
-
-  .status {
     font-size: 1.2rem;
   }
 
-  .detail {
+  .status {
     font-size: 0.95rem;
-  }
-
-  .progress {
-    height: 2.6rem;
-  }
-
-  .step {
-    font-size: 0.68rem;
   }
 }

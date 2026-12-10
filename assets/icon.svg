@@ -16,8 +16,8 @@
       <stop offset="1" stop-color="#060a14"/>
     </radialGradient>
   </defs>
-  <circle cx="512" cy="512" r="468" fill="none" stroke="url(#l92Ring)" stroke-width="44"/>
-  <circle cx="512" cy="512" r="392" fill="url(#l92Core)"/>
-  <path d="M512 44 A468 468 0 0 1 980 512" fill="none" stroke="#67e8f9" stroke-width="14" stroke-linecap="round" opacity="0.85"/>
+  <circle cx="512" cy="512" r="486" fill="none" stroke="url(#l92Ring)" stroke-width="44"/>
+  <circle cx="512" cy="512" r="408" fill="url(#l92Core)"/>
+  <path d="M512 26 A486 486 0 0 1 998 512" fill="none" stroke="#67e8f9" stroke-width="14" stroke-linecap="round" opacity="0.85"/>
   <path d="M566 208 L392 566 L494 566 L458 816 L632 462 L528 462 Z" fill="url(#l92Bolt)"/>
 </svg>
