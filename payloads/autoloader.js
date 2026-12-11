@@ -134,12 +134,38 @@ return async function (api) {
 
     // Close the browser card even when WebKit refuses window.close(): send a
     // small ELF to elfldr that asks the home screen to come back. Older cached
-    // pages that do not carry close_card.elf skip this step.
-    if (closeBytes) {
+    // pages that do not carry close_card.elf cannot use this fallback.
+    if (!closeBytes) {
+      await api.log("[!] close_card.elf is missing; native browser-card close was skipped.", "warning");
+    } else {
       await new Promise(function (resolve) { setTimeout(resolve, 1000); });
+
+      let closeResult = null;
+      let closeError = null;
       try {
-        await api.executePayload(autoloadCode, ["close_card.elf", closeBytes]);
-      } catch (e) {}
+        closeResult = await api.executePayload(autoloadCode, ["close_card.elf", closeBytes]);
+      } catch (e) {
+        closeError = e;
+      }
+
+      if (closeError || (closeResult && closeResult.failed)) {
+        const reason = closeError
+          ? (closeError.message || String(closeError))
+          : "executePayload reported failure";
+        await api.log("[!] close_card.elf dispatch failed: " + reason + ". Retrying once.", "warning");
+
+        try {
+          const retryResult = await api.executePayload(autoloadCode, ["close_card.elf", closeBytes]);
+          if (retryResult && retryResult.failed) {
+            await api.log("[!] close_card.elf retry also failed; the browser card may remain open.", "error");
+          }
+        } catch (retryError) {
+          await api.log("[!] close_card.elf retry failed: " +
+            (retryError.message || String(retryError)), "error");
+        }
+      } else {
+        await api.log("[+] close_card.elf dispatched successfully.", "success");
+      }
     }
   } finally {
     stopPage();
