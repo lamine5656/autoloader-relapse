@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## 1.0.9 (L92)
+
+* The homescreen card now closes even when WebKit refuses `window.close()`.
+  When the page keeps more than one history entry, the first attempt (direct
+  page open) is not enough, so the page also sends a small ELF to elfldr after
+  the payload. That ELF asks the home screen to come back, which removes the
+  browser card, the same call the installer uses.
+
 ## 1.0.8 (L92)
 
 * The homescreen card now closes by itself after the exploit. The browser was

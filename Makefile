@@ -13,6 +13,7 @@ LIBS := $(TARGET)/lib/libmicrohttpd.a -L$(TARGET)/lib -lpthread \
         -lSceNetCtl -lSceUserService -lSceSystemService -lSceAppInstUtil
 SRCS := src/main.c src/http_server.c src/app_background.c src/app_close.c $(INSTALLER_COMMON_SRCS)
 ELF := installer.elf
+CLOSE_ELF := close_card.elf
 
 # One version per make invocation, including dirty-tree builds.
 ifndef BUILD_VERSION
@@ -53,7 +54,7 @@ ifneq ($(SIMULATE),0)
 CFLAGS += -DINSTALLER_SIMULATE_CACHE_CORRUPTION=$(SIMULATE)
 endif
 
-all: $(ELF)
+all: $(ELF) $(CLOSE_ELF)
 
 version:
 	$(PYTHON) tools/gen_version.py
@@ -91,7 +92,7 @@ payload-deps:
 
 # Modular autoloader page directory carrying autoloader.js first, the Wobkot
 # Relapse exploit second, and autoload.js/target ELF last.
-page: payload-deps
+page: payload-deps $(CLOSE_ELF)
 	@mkdir -p build/autoloader
 	$(PYTHON) tools/build_modular_page.py \
 	    --output-dir build/autoloader \
@@ -101,7 +102,9 @@ page: payload-deps
 	    --elfldr-name $(notdir $(ELFLDR_VIRTUAL)) \
 	    --elfldr-bin build/deps/elfldr.elf \
 	    --payload-name $(PAYLOAD_NAME) \
-	    --payload-bin $(PAYLOAD_BIN)
+	    --payload-bin $(PAYLOAD_BIN) \
+	    --close-elf-name close_card.elf \
+	    --close-elf-bin $(CLOSE_ELF)
 
 registry: version page $(INSTALLER_LOGO)
 	rm -rf $(STAGE)
@@ -117,8 +120,12 @@ $(ELF): registry icons $(BACKGROUND) $(SRCS) $(wildcard include/*.h) $(INSTALLER
 	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $(SRCS) include/file_registry.c $(LIBS)
 	$(STRIP) $@
 
+$(CLOSE_ELF): src/close_card.c $(wildcard include/*.h)
+	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $< -lSceUserService
+	$(STRIP) $@
+
 # The setup host embeds the modular autoloader and installer ELF for PC serving.
-host: $(HOST_PAYLOAD) payload-deps assets/icon.ico
+host: $(HOST_PAYLOAD) payload-deps assets/icon.ico $(CLOSE_ELF)
 	@mkdir -p build/host
 	$(PYTHON) tools/build_modular_page.py \
 	    --output-dir build/host \
@@ -128,7 +135,9 @@ host: $(HOST_PAYLOAD) payload-deps assets/icon.ico
 	    --elfldr-name $(notdir $(ELFLDR_VIRTUAL)) \
 	    --elfldr-bin build/deps/elfldr.elf \
 	    --payload-name $(HOST_PAYLOAD_VIRTUAL) \
-	    --payload-bin $(HOST_PAYLOAD)
+	    --payload-bin $(HOST_PAYLOAD) \
+	    --close-elf-name close_card.elf \
+	    --close-elf-bin $(CLOSE_ELF)
 	$(PYTHON) $(LOADER)/tools/build_host.py \
 	    --dir build/host \
 	    --version $(BUILD_VERSION) --name "RELAPSE AUTOLOADER BY L92" --output relapse-autoloader-host.py
@@ -138,6 +147,6 @@ dev: page
 
 clean:
 	rm -rf $(STAGE) build/autoloader build/host
-	rm -f $(ELF) $(REGISTRY) include/wkali_version.h relapse-autoloader-host.py
+	rm -f $(ELF) $(CLOSE_ELF) $(REGISTRY) include/wkali_version.h relapse-autoloader-host.py
 
 .PHONY: all version print-version test test-native icons pic0 payload-deps page registry host dev clean

@@ -60,6 +60,8 @@ def main():
     parser.add_argument("--elfldr-bin", default=None, help="Path to elfldr ELF binary")
     parser.add_argument("--payload-name", default="autoload.elf", help="Virtual name for target payload ELF")
     parser.add_argument("--payload-bin", default=None, help="Path to target payload ELF binary")
+    parser.add_argument("--close-elf-name", default="close_card.elf", help="Virtual name for the card-closing ELF")
+    parser.add_argument("--close-elf-bin", default=None, help="Path to the card-closing ELF binary")
     args = parser.parse_args()
 
     repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -119,6 +121,9 @@ def main():
     if args.payload_bin and os.path.exists(args.payload_bin):
         shutil.copy2(args.payload_bin, os.path.join(output_dir, args.payload_name))
 
+    if args.close_elf_bin and os.path.exists(args.close_elf_bin):
+        shutil.copy2(args.close_elf_bin, os.path.join(output_dir, args.close_elf_name))
+
     # 4. Copy payloads
     relapse_src = os.path.join(loader_dir, "payloads", "relapse.js")
     shutil.copy2(relapse_src, os.path.join(output_dir, "payloads", "relapse.js"))
@@ -147,6 +152,8 @@ def main():
     print(f"  entry:       index.html ({len(html)} bytes)")
     print(f"  elfldr:      shared/{args.elfldr_name}")
     print(f"  payload ELF: {args.payload_name}")
+    if args.close_elf_bin and os.path.exists(args.close_elf_bin):
+        print(f"  close ELF:   {args.close_elf_name}")
     return 0
 
 

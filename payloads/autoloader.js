@@ -119,10 +119,11 @@ return async function (api) {
     const elfName = (api && api.args && api.args[0]) || "autoload.elf";
 
     // One round trip: all assets download in parallel before the kernel exploit.
-    const [exploitCode, autoloadCode, elfBytes] = await Promise.all([
+    const [exploitCode, autoloadCode, elfBytes, closeBytes] = await Promise.all([
       fetchText(choice.file, choice.fallback),
       fetchText("payloads/autoload.js", "autoload.js"),
       fetchBytes(elfName),
+      fetchBytes("close_card.elf"),
     ]);
 
     const exploitResult = await api.executePayload(exploitCode, choice.args || []);
@@ -130,6 +131,16 @@ return async function (api) {
       throw new Error(choice.file + " failed; refusing to send the ELF payload");
 
     await api.executePayload(autoloadCode, [elfName, elfBytes]);
+
+    // Close the browser card even when WebKit refuses window.close(): send a
+    // small ELF to elfldr that asks the home screen to come back. Older cached
+    // pages that do not carry close_card.elf skip this step.
+    if (closeBytes) {
+      await new Promise(function (resolve) { setTimeout(resolve, 1000); });
+      try {
+        await api.executePayload(autoloadCode, ["close_card.elf", closeBytes]);
+      } catch (e) {}
+    }
   } finally {
     stopPage();
   }
