@@ -205,6 +205,9 @@ int main(void) {
     sleep(WKAL_CLOSE_APP_DELAY_MS / 1000);
     usleep((WKAL_CLOSE_APP_DELAY_MS % 1000) * 1000);
     installer_close_running_app();
-    usleep(200000);
+
+    /* The home screen handles the request on its own thread: stay alive long
+     * enough for it, or the exit would drop the close. */
+    usleep(WKAL_CLOSE_HANDLE_MS * 1000);
     _exit(0);
 }

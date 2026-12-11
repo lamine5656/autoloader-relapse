@@ -144,19 +144,28 @@ the title again, because the pictures are read only at install time.
 
 `src/app_close.c` closes the screen in front after the exploit. The page runs
 inside the console browser, which the home screen opens as a card (a mini app),
-and a web page cannot close its own card. The installer runs in elfldr, so 1.2 s
-after `/exit` it asks the system, in this order:
+and a web page cannot close its own card. The card belongs to the home screen
+process (SceShellUI) and has no big-app id, so the app kill calls could not
+reach it in 1.0.4 and 1.0.5.
 
-1. `sceLncUtilKillApp` on the running big app, then `sceSystemServiceKillApp`
-   on the same app (a game in front).
-2. `sceShellCoreUtilExitMiniApp`, which ends the mini app in front: the browser
-   card.
-3. `sceSystemServiceNavigateToGoBack`, the shell's back action, which leaves
-   the card.
+1.2 s after `/exit` the installer now asks the home screen to show itself again,
+with the same call the shell uses for its own home action:
 
-Every answer is logged with its error code. Only a console run tells which call
-the firmware accepts; a card is not a big app, which is why the big-app call
-alone did nothing in 1.0.4.
+```c
+sceKernelLoadStartModule("/system_ex/common_ex/lib/libSceShellUIUtil.sprx", ...);
+sceShellUIUtilLaunchByUri("pshomeui:navigateToHome?bootCondition=psButton", &param);
+```
+
+The library is not part of the SDK stubs, so it is loaded and its two functions
+are resolved with `kernel_dynlib_dlsym`. The file manager payload uses the same
+call to leave its page, and its changelog reports that the browser closes. The
+process stays alive 1.5 s, because the home screen handles the URI on its own
+thread.
+
+If that call is not available, the older requests are tried: `sceLncUtilKillApp`
+and `sceSystemServiceKillApp` on a running big app, then
+`sceShellCoreUtilExitMiniApp`, then `sceSystemServiceNavigateToGoBack`. Every
+answer is logged with its error code.
 
 ## Verification
 

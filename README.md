@@ -12,7 +12,7 @@
 - **HyperHEN after the exploit.** `HyperHEN.elf` is sent to `elfldr` as soon as the exploit starts elfldr on port 9021.
 - **Fully offline.** After the one-time install, everything is served from the console. No third-party DNS.
 - **One homescreen shortcut.** Launch **Relapse Autoloader** and it runs.
-- **Closes itself.** The installer closes the browser card 1.2 s after the payload starts, so the home screen comes back. A card is a mini app, not a big app, so the installer asks the shell to end it and then falls back to the back action. The background art shows behind the tile.
+- **Closes itself.** The installer closes the browser card 1.2 s after the payload starts, so the home screen comes back. A card belongs to the home screen process, so the installer asks the home screen to show itself again, then falls back to the app kill and back calls. The background art shows behind the tile.
 
 ## Install
 

@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file.
 
+## 1.0.6 (L92)
+
+* The browser card now closes. The card belongs to the home screen process, so
+  app kill calls cannot reach it. The installer now loads
+  `libSceShellUIUtil.sprx` and calls
+  `sceShellUIUtilLaunchByUri("pshomeui:navigateToHome?bootCondition=psButton")`,
+  the home screen's own home action, as the file manager payload does to leave
+  its page. The process stays alive 1.5 s so the home screen can handle the
+  request. The older kill, mini-app and back calls stay as fallbacks, with
+  their answers in the log.
+
 ## 1.0.5 (L92)
 
 * The progress bar stays a thin bar. A state change replaced the `progress`
