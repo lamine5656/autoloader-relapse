@@ -138,7 +138,9 @@ return async function (api) {
     if (!closeBytes) {
       await api.log("[!] close_card.elf is missing; native browser-card close was skipped.", "warning");
     } else {
-      await new Promise(function (resolve) { setTimeout(resolve, 1000); });
+      // HyperHEN has been fully transferred to elfldr at this point. Its execution is independent,
+      // so request the home screen promptly instead of leaving WebKit open for another second.
+      await new Promise(function (resolve) { setTimeout(resolve, 250); });
 
       let closeResult = null;
       let closeError = null;
