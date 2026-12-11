@@ -86,6 +86,23 @@ function stopInstaller() {
   } catch (e) {}
 }
 
+// The PS5 browser closes its card on window.close() while the page has a
+// single history entry (seen on 13.60). WebKit refuses it once the history is
+// longer, so a refusal only leaves the page open; the installer then asks the
+// home screen to come back on its own.
+function closePage() {
+  try { window.close(); } catch (e) {}
+  // WebKit runs the close after the current task: ask once more.
+  setTimeout(function () { try { window.close(); } catch (e) {} }, 300);
+}
+
+// Let the /exit reply leave before the card goes away, or the server would
+// only stop on its idle timeout.
+function stopPage() {
+  stopInstaller();
+  setTimeout(closePage, 200);
+}
+
 return async function (api) {
   try {
     if (await isElfldrRunning(api)) {
@@ -114,6 +131,6 @@ return async function (api) {
 
     await api.executePayload(autoloadCode, [elfName, elfBytes]);
   } finally {
-    stopInstaller();
+    stopPage();
   }
 };

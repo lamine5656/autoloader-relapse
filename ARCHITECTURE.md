@@ -148,6 +148,12 @@ and a web page cannot close its own card. The card belongs to the home screen
 process (SceShellUI) and has no big-app id, so the app kill calls could not
 reach it in 1.0.4 and 1.0.5.
 
+Since 1.0.7 the page closes the card first: `payloads/autoloader.js` calls
+`window.close()` 200 ms after `/exit`. The PS5 browser closes a page this way
+while its back/forward list holds one entry (seen on 13.60) and refuses it once
+the history is longer. The page never pushes a history entry, and the pointer
+page uses `location.replace`, so the list stays at one entry.
+
 1.2 s after `/exit` the installer now asks the home screen to show itself again,
 with the same call the shell uses for its own home action:
 

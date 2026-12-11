@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file.
 
+## 1.0.7 (L92)
+
+* The page now closes the browser card itself. After the payload is sent, it
+  calls `window.close()`, which the PS5 browser accepts while the page has one
+  history entry (seen on 13.60): the card closes and the home screen shows.
+  WebKit refuses the call once the page has more history, so the installer's
+  own request to the home screen stays as the fallback. The `/exit` call goes
+  out 200 ms before the close, so the server still stops on request.
+
 ## 1.0.6 (L92)
 
 * The browser card now closes. The card belongs to the home screen process, so
