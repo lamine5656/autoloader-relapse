@@ -38,6 +38,7 @@ WKALI_H = os.path.join(REPO, "include", "wkali.h")
 PARAM_JSON = os.path.join(REPO, "assets", "param.json")
 PARAM_TEMPLATE = os.path.join(REPO, "assets", "param.json.template")
 VERSION_PLACEHOLDER = b"[[VERSION_PLACEHOLDER]]"
+FULL_VERSION_PLACEHOLDER = b"[[FULL_VERSION_PLACEHOLDER]]"
 
 
 def read_base_version():
@@ -156,9 +157,9 @@ def main(argv=None):
     # custom version) so the app label reflects what was built.
     with open(PARAM_TEMPLATE, "rb") as f:
         param = f.read()
-    write_if_changed(
-        PARAM_JSON, param.replace(VERSION_PLACEHOLDER, info["title"].encode("utf-8"))
-    )
+    param = param.replace(VERSION_PLACEHOLDER, info["title"].encode("utf-8"))
+    param = param.replace(FULL_VERSION_PLACEHOLDER, info["full"].encode("utf-8"))
+    write_if_changed(PARAM_JSON, param)
     return 0
 
 

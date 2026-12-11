@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file.
 
+## 1.0.8 (L92)
+
+* The homescreen card now closes by itself after the exploit. The browser was
+  opening the pointer page first and redirecting into the versioned app, which
+  left two history entries and made WebKit refuse `window.close()` for the
+  page's whole lifetime. The homescreen now opens the versioned app page
+  directly, so the page keeps a single history entry and `window.close()`
+  works, like the installer card.
+
 ## 1.0.7 (L92)
 
 * The page now closes the browser card itself. After the payload is sent, it
