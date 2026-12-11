@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file.
 
+## 1.0.5 (L92)
+
+* The progress bar stays a thin bar. A state change replaced the `progress`
+  class with `success`, `error` or `indeterminate`, so the bar lost its size
+  and filled the whole card as a large pill, hiding the log. The class is kept
+  now, and `#progress` keeps its own size in CSS.
+* The installer closes the screen in front of the user after the exploit. The
+  browser shows the page as a card (a mini app), not as a big app, so the app
+  kill call of 1.0.4 found nothing. It now tries, in order, the LncUtil kill on
+  the running big app, the system kill on that app, `sceShellCoreUtilExitMiniApp`
+  for the card, then the shell's back action. Each answer is written to the log.
+
 ## 1.0.4 (L92)
 
 * Homescreen background now shows. The home screen reads `sce_sys/pic0.dds`

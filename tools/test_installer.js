@@ -99,10 +99,10 @@ const runInstaller = options => setup('frontend/installer-page/index.html',
         event + ' at status ' + status + ': unexpected number of swaps');
       assert.match(test.nodes.status.textContent, /Installed/);
       assert.equal(test.nodes.status.className, 'success');
-      assert.equal(test.nodes.progress.className, 'success');
+      assert.equal(test.nodes.progress.className, 'progress success');
       assert.equal(test.logRequests[0].aborted, true, 'stop polling when the server shuts down');
       test.listeners.cached();
-      assert.equal(test.nodes.progress.className, 'success', 'late cache events must preserve success');
+      assert.equal(test.nodes.progress.className, 'progress success', 'late cache events must preserve success');
     }
   }
 
@@ -149,16 +149,18 @@ const runInstaller = options => setup('frontend/installer-page/index.html',
   assert.equal(meter.nodes.progress['aria-valuenow'], '25');
   assert.equal(meter.nodes.progressBar.style.transform, 'scaleX(0.25)');
   assert.equal(meter.nodes.percent.textContent, '25%');
+  assert.equal(meter.nodes.progress.className, 'progress',
+    'the bar must keep its layout class, or it grows over the whole card');
   meter.listeners.progress({ loaded: 4, total: 4 });
   assert.equal(meter.nodes.progress['aria-valuenow'], '99', '100% requires completed cache');
   meter.listeners.progress({ loaded: 1, total: 0 });
   assert.equal(meter.nodes.progress['aria-valuenow'], undefined);
-  assert.equal(meter.nodes.progress.className, 'indeterminate');
+  assert.equal(meter.nodes.progress.className, 'progress indeterminate');
   meter.listeners.cached();
   await flush();
   assert.equal(meter.nodes.progress['aria-valuenow'], '100');
   assert.equal(meter.nodes.progressBar.style.transform, 'scaleX(1)');
-  assert.equal(meter.nodes.progress.className, 'success');
+  assert.equal(meter.nodes.progress.className, 'progress success');
   assert.equal(meter.nodes.percent.textContent, '100%');
 
   // 6. A download that finishes but whose marker does not match is a real failure.

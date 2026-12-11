@@ -142,10 +142,21 @@ DX10 header in BC7. `tools/gen_pic0_dds.py` encodes `assets/background.jpg` into
 `src/app_background.c` writes both files into the installed title and installs
 the title again, because the pictures are read only at install time.
 
-`src/app_close.c` ends the browser app after the exploit. The page runs inside
-that app and cannot close it; the installer runs in elfldr, so it calls
-`sceSystemServiceGetAppIdOfRunningBigApp` and `sceSystemServiceKillApp` 1.2 s
-after `/exit`, which brings the home screen back.
+`src/app_close.c` closes the screen in front after the exploit. The page runs
+inside the console browser, which the home screen opens as a card (a mini app),
+and a web page cannot close its own card. The installer runs in elfldr, so 1.2 s
+after `/exit` it asks the system, in this order:
+
+1. `sceLncUtilKillApp` on the running big app, then `sceSystemServiceKillApp`
+   on the same app (a game in front).
+2. `sceShellCoreUtilExitMiniApp`, which ends the mini app in front: the browser
+   card.
+3. `sceSystemServiceNavigateToGoBack`, the shell's back action, which leaves
+   the card.
+
+Every answer is logged with its error code. Only a console run tells which call
+the firmware accepts; a card is not a big app, which is why the big-app call
+alone did nothing in 1.0.4.
 
 ## Verification
 
