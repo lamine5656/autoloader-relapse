@@ -1,0 +1,9 @@
+.git
+**/.git
+build
+frontend/dist
+*.elf
+*.exe
+relapse-autoloader-*
+assets/param.json
+include/wkali_version.h

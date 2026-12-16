@@ -46,6 +46,19 @@ jobs:
           fi
           echo "Release $TAG does not exist. Proceeding."
 
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build SDK image (cached)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile.sdk
+          tags: ps5-webkit-autoloader-sdk
+          load: true
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
       - name: Build Relapse Autoloader Installer & Host Script
         run: |
           chmod +x build_release.sh

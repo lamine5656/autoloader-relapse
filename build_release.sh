@@ -20,7 +20,7 @@ IMAGE_NAME="ps5-webkit-autoloader-sdk"
 rm -f relapse-autoloader-installer_v*.elf relapse-autoloader-host_v*.py
 
 if [ -z "$(docker images -q "$IMAGE_NAME")" ]; then
-    docker build -t "$IMAGE_NAME" -f third_party/ps5-webkit-remote-loader/Dockerfile.sdk third_party/ps5-webkit-remote-loader
+    docker build -t "$IMAGE_NAME" -f Dockerfile.sdk .
 fi
 docker run --rm -u "$(id -u):$(id -g)" \
     -e BUILD_VERSION -e "BUILD_TYPE=${BUILD_TYPE:-dev}" -e "CUSTOM_VERSION=${CUSTOM_VERSION:-}" \
