@@ -149,10 +149,18 @@ process (SceShellUI) and has no big-app id, so the app kill calls could not
 reach it in 1.0.4 and 1.0.5.
 
 Since 1.0.7 the page closes the card first: `payloads/autoloader.js` calls
-`window.close()` 200 ms after `/exit`. The PS5 browser closes a page this way
-while its back/forward list holds one entry (seen on 13.60) and refuses it once
-the history is longer. The page never pushes a history entry, and the pointer
-page uses `location.replace`, so the list stays at one entry.
+`window.close()`. The PS5 browser closes a page this way while its back/forward
+list holds one entry (seen on 13.60) and refuses it once the history is longer.
+The page never pushes a history entry, and the pointer page uses
+`location.replace`, so the list stays at one entry.
+
+The close is scheduled immediately after the payload ELF is handed to elfldr,
+not after the native close-card dispatch: WebKit runs the close after the
+current task, so `window.close()` is repeated over a 2 s window, and the
+`close_card.elf` helper is dispatched in parallel with a 5 s bound so a slow
+second elfldr connection can never delay the page close. In the app-launch
+scenario the installer process is not running, so this page-side close is the
+only path back to the home screen; `close_card.elf` is its native fallback.
 
 1.2 s after `/exit` the installer now asks the home screen to show itself again,
 with the same call the shell uses for its own home action:

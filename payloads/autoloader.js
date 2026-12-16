@@ -88,19 +88,33 @@ function stopInstaller() {
 
 // The PS5 browser closes its card on window.close() while the page has a
 // single history entry (seen on 13.60). WebKit refuses it once the history is
-// longer, so a refusal only leaves the page open; the installer then asks the
-// home screen to come back on its own.
+// longer, so a refusal only leaves the page open; the native close_card.elf
+// fallback then asks the home screen to come back on its own.
 function closePage() {
-  try { window.close(); } catch (e) {}
-  // WebKit runs the close after the current task: ask once more.
-  setTimeout(function () { try { window.close(); } catch (e) {} }, 300);
+  // WebKit performs the close after the current task, so ask repeatedly over a
+  // short window instead of once. This also covers the case where the exploit
+  // defers the main-thread timer. Calls after the card is gone are no-ops.
+  [0, 200, 500, 1000, 2000].forEach(function (delay) {
+    setTimeout(function () { try { window.close(); } catch (e) {} }, delay);
+  });
 }
 
-// Let the /exit reply leave before the card goes away, or the server would
-// only stop on its idle timeout.
+// Idempotent, so it is safe to call more than once.
 function stopPage() {
   stopInstaller();
-  setTimeout(closePage, 200);
+  closePage();
+}
+
+// Race a promise against a deadline so a slow close-card dispatch can never
+// delay the page close. The losing side keeps running in the background.
+function withTimeout(promise, ms) {
+  let timer = null;
+  return Promise.race([
+    Promise.resolve(promise),
+    new Promise(function (resolve) {
+      timer = setTimeout(function () { resolve({ timedOut: true }); }, ms);
+    }),
+  ]).finally(function () { if (timer) clearTimeout(timer); });
 }
 
 return async function (api) {
@@ -132,20 +146,24 @@ return async function (api) {
 
     await api.executePayload(autoloadCode, [elfName, elfBytes]);
 
+    // HyperHEN is fully handed to elfldr at this point (elfldr spawns it before
+    // returning from the connection). Ask the browser to close the card right
+    // away, while the native helper below races it. Do NOT gate window.close()
+    // behind that dispatch: if elfldr is slow to accept a second ELF, the close
+    // would be delayed by its whole retry window (10 s+), and in the app-launch
+    // scenario there is no installer process left to fall back on.
+    stopPage();
+
     // Close the browser card even when WebKit refuses window.close(): send a
     // small ELF to elfldr that asks the home screen to come back. Older cached
     // pages that do not carry close_card.elf cannot use this fallback.
     if (!closeBytes) {
       await api.log("[!] close_card.elf is missing; native browser-card close was skipped.", "warning");
     } else {
-      // HyperHEN has been fully transferred to elfldr at this point. Its execution is independent,
-      // so request the home screen promptly instead of leaving WebKit open for another second.
-      await new Promise(function (resolve) { setTimeout(resolve, 250); });
-
       let closeResult = null;
       let closeError = null;
       try {
-        closeResult = await api.executePayload(autoloadCode, ["close_card.elf", closeBytes]);
+        closeResult = await withTimeout(api.executePayload(autoloadCode, ["close_card.elf", closeBytes]), 5000);
       } catch (e) {
         closeError = e;
       }
@@ -153,11 +171,13 @@ return async function (api) {
       if (closeError || (closeResult && closeResult.failed)) {
         const reason = closeError
           ? (closeError.message || String(closeError))
-          : "executePayload reported failure";
+          : (closeResult && closeResult.timedOut)
+            ? "dispatch timed out"
+            : "executePayload reported failure";
         await api.log("[!] close_card.elf dispatch failed: " + reason + ". Retrying once.", "warning");
 
         try {
-          const retryResult = await api.executePayload(autoloadCode, ["close_card.elf", closeBytes]);
+          const retryResult = await withTimeout(api.executePayload(autoloadCode, ["close_card.elf", closeBytes]), 5000);
           if (retryResult && retryResult.failed) {
             await api.log("[!] close_card.elf retry also failed; the browser card may remain open.", "error");
           }

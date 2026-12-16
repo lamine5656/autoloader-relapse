@@ -12,7 +12,7 @@
 - **HyperHEN after the exploit.** `HyperHEN.elf` is sent to `elfldr` as soon as the exploit starts elfldr on port 9021.
 - **Fully offline.** After the one-time install, everything is served from the console. No third-party DNS.
 - **One homescreen shortcut.** Launch **Relapse Autoloader** and it runs.
-- **Closes itself.** The page calls `window.close()` after the payload starts, so the browser card closes and the home screen comes back. The page has one history entry, which the PS5 browser needs for that close. If it refuses, the installer asks the home screen to show itself again 1.2 s after `/exit`, then falls back to the app kill and back calls. The background art shows behind the tile.
+-   **Closes itself.** The page calls `window.close()` right after the payload is handed to elfldr, so the browser card closes and the home screen comes back. The page has one history entry, which the PS5 browser needs for that close. If it refuses, the page sends a small `close_card.elf` to elfldr that asks the home screen to come back (and the installer asks the home screen again itself when it is still running, during setup). The background art shows behind the tile.
 
 ## Install
 
