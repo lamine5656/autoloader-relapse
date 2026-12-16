@@ -151,3 +151,28 @@ jobs:
             --title "$TAG" \
             --notes-file release_body.md \
             "$ELF" "$PY" "$EXE"
+
+      - name: Bump version for next release
+        run: |
+          set -euo pipefail
+          # Tag-triggered runs leave a detached checkout; resolve the default branch.
+          BRANCH="$(git symbolic-ref refs/remotes/origin/HEAD 2>/dev/null | sed 's@refs/remotes/origin/@@')"
+          if [ -z "$BRANCH" ]; then BRANCH="${GITHUB_REF_NAME}"; fi
+
+          FILE="include/wkali.h"
+          CURRENT="$(grep '#define WKAL_VERSION' "$FILE" | awk '{print $3}' | tr -d '"' | tr -d '\r')"
+          IFS='.' read -r MAJOR MINOR PATCH <<< "$CURRENT"
+          PATCH=$((PATCH + 1))
+          NEW="$MAJOR.$MINOR.$PATCH"
+          echo "Bumping WKAL_VERSION from $CURRENT to $NEW"
+
+          sed -i "s/#define WKAL_VERSION \"$CURRENT\"/#define WKAL_VERSION \"$NEW\"/" "$FILE"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$FILE"
+          if git diff --cached --quiet; then
+            echo "Version unchanged; nothing to commit."
+          else
+            git commit -m "Bump version to $NEW"
+            git push origin "HEAD:$BRANCH"
+          fi
