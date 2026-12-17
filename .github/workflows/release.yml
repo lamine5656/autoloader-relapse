@@ -168,9 +168,13 @@ jobs:
       - name: Bump version for next release
         run: |
           set -euo pipefail
-          # Tag-triggered runs leave a detached checkout; resolve the default branch.
-          BRANCH="$(git symbolic-ref refs/remotes/origin/HEAD 2>/dev/null | sed 's@refs/remotes/origin/@@')"
-          if [ -z "$BRANCH" ]; then BRANCH="${GITHUB_REF_NAME}"; fi
+          # workflow_dispatch runs are already on the branch; only tag-triggered
+          # runs leave a detached checkout, so resolve the default branch there.
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            BRANCH="$(git rev-parse --abbrev-ref origin/HEAD 2>/dev/null || echo main)"
+          else
+            BRANCH="${GITHUB_REF_NAME}"
+          fi
 
           FILE="include/wkali.h"
           CURRENT="$(grep '#define WKAL_VERSION' "$FILE" | awk '{print $3}' | tr -d '"' | tr -d '\r')"
